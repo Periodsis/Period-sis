@@ -95,7 +95,7 @@
     if (savedWeek && savedWeek.week === weekStamp) weeklyCount = Math.max(0,Number(savedWeek.count)||0);
   } catch (_) {}
   const refreshProgress = () => { progress.textContent = `${dailyCount} of 10 today`; };
-  const refreshStickers = () => { stickers.textContent = `This week: ${'⭐'.repeat(Math.min(weeklyCount,12))}${weeklyCount>12?` +${weeklyCount-12}`:''} · Lifetime: ${lifetimeCount} sticker${lifetimeCount===1?'':'s'}`; };
+  const refreshStickers = () => { const weekStars=Array(Math.min(weeklyCount,12)).fill('⭐').join(''); const lifeStars=Array(Math.min(lifetimeCount,12)).fill('⭐').join(''); stickers.innerHTML='<div style="padding:8px;border:2px dashed #e8a7ce;border-radius:12px;background:#fff7fb;margin:6px 0"><strong>This week · '+weeklyCount+'</strong><div aria-label="This week earned stickers">'+(weekStars||'—')+(weeklyCount>12?' +'+(weeklyCount-12):'')+'</div></div><div style="padding:8px;border:2px dashed #e8a7ce;border-radius:12px;background:#fff7fb;margin:6px 0"><strong>Lifetime · '+lifetimeCount+'</strong><div aria-label="Lifetime earned stickers">'+(lifeStars||'—')+(lifetimeCount>12?' +'+(lifetimeCount-12):'')+'</div></div>'; };
   refreshProgress(); refreshStickers();
 
   const refreshAvatar = () => {
@@ -194,7 +194,7 @@
             try{localStorage.setItem(lifetimeKey,String(lifetimeCount));localStorage.setItem(weeklyKey,JSON.stringify({week:weekStamp,count:weeklyCount}));}catch(_){}
           }
           try{localStorage.setItem(dailyKey,JSON.stringify({date:dayStamp,count:dailyCount,awarded:dailyAwarded}));}catch(_){}
-          refreshProgress();refreshStickers();if(earnsSticker)confetti();
+          refreshProgress();refreshStickers();confetti();
           message.textContent=earnsSticker?`That's 10 today! New sticker earned. Answer: ${item.a[item.correct]}`:`You got it! Answer: ${item.a[item.correct]}`;
           if(earnsSticker)showSticker();
           go.disabled=false;go.textContent='Spin again!';
