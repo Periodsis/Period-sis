@@ -78,7 +78,7 @@
   const lifetimeKey = 'periodSisSpinStickersV1';
   const dailyKey = 'periodSisSpinDailyProgressV1';
   const weeklyKey = 'periodSisSpinWeeklyCollectionV1';
-  const rotationKey = 'sisSpinWeeklyQuestionRotationV1';
+  const rotationKey = 'sisSpinDailyQuestionRotationV2';
   const lastKey = 'sisSpinLastQuestionV1';
   const now = new Date();
   const dayStamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
@@ -111,7 +111,7 @@
   let weekSet=[], weekDeck=[], reserve=[];
   try {
     const saved=JSON.parse(localStorage.getItem(rotationKey)||'null');
-    if(saved && saved.week===weekStamp && validUnique(saved.set,questions.length).length===10){
+    if(saved && saved.date===dayStamp && validUnique(saved.set,questions.length).length===10){
       weekSet=validUnique(saved.set,questions.length);
       weekDeck=validUnique(saved.deck,10);
       reserve=validUnique(saved.reserve,questions.length).filter(i=>!weekSet.includes(i));
@@ -123,13 +123,13 @@
       }
       weekSet=reserve.splice(0,10);
       weekDeck=shuffle(weekSet.map((_,i)=>i));
-      localStorage.setItem(rotationKey,JSON.stringify({week:weekStamp,set:weekSet,deck:weekDeck,reserve}));
+      localStorage.setItem(rotationKey,JSON.stringify({date:dayStamp,set:weekSet,deck:weekDeck,reserve}));
     }
   } catch (_) {
     reserve=shuffle([...allIndices]); weekSet=reserve.splice(0,10); weekDeck=shuffle(weekSet.map((_,i)=>i));
   }
   if(weekSet.length!==10){reserve=shuffle([...allIndices]);weekSet=reserve.splice(0,10);weekDeck=shuffle(weekSet.map((_,i)=>i));}
-  const saveRotation=()=>{try{localStorage.setItem(rotationKey,JSON.stringify({week:weekStamp,set:weekSet,deck:weekDeck,reserve}));}catch(_){}};
+  const saveRotation=()=>{try{localStorage.setItem(rotationKey,JSON.stringify({date:dayStamp,set:weekSet,deck:weekDeck,reserve}));}catch(_){}};
 
   const palette = ['#f6c6dc','#f6d8a9','#bfe4d2','#b9d7f5','#e0c5ef','#f8d1c5','#c5e2e8','#f4c5c9','#f4d9e7','#d3e9d8'];
   const slice = 360 / 10; const gradientStartAngle = -90; const labelRadius = 64;
@@ -144,10 +144,10 @@
   }
 
   const confetti=()=>{if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(!document.getElementById('sisConfettiStyle')){const css=document.createElement('style');css.id='sisConfettiStyle';css.textContent='.confetti-piece{position:absolute;top:-10px;pointer-events:none;z-index:8;animation:sis-confetti-fall var(--duration) cubic-bezier(.2,.6,.4,1) var(--delay) forwards}@keyframes sis-confetti-fall{to{transform:translate3d(var(--drift),300px,0) rotate(var(--rot));opacity:0}}';document.head.appendChild(css);}const colors=['#f28db6','#f6c85f','#8acfb6','#83bde9','#b99ae2','#ff9c80'];for(let i=0;i<32;i++){const piece=document.createElement('i');piece.className='confetti-piece';piece.setAttribute('aria-hidden','true');const shape=i%4;piece.style.width=(4+Math.random()*7)+'px';piece.style.height=(shape===3?12+Math.random()*10:4+Math.random()*8)+'px';piece.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];piece.style.borderRadius=shape===2?'50%':shape===3?'6px 2px':'1px';piece.style.left=(Math.random()*100)+'%';piece.style.setProperty('--drift',(Math.random()*130-65)+'px');piece.style.setProperty('--rot',Math.floor(Math.random()*720-360)+'deg');piece.style.setProperty('--duration',(1.1+Math.random()*.8)+'s');piece.style.setProperty('--delay',(Math.random()*.18)+'s');game.appendChild(piece);setTimeout(()=>piece.remove(),2200);}}; const showSticker = () => {
-    const pop = document.createElement('div'); pop.className='sticker-pop'; pop.setAttribute('role','status'); pop.textContent='New sticker earned!'; game.appendChild(pop); setTimeout(()=>pop.remove(),1800);
+    const pop = document.createElement('div'); refreshStickers();pop.className='sticker-pop'; pop.setAttribute('role','status'); pop.textContent='New sticker earned!'; game.appendChild(pop); setTimeout(()=>pop.remove(),1800);
   };
   const nextQuestion = () => {
-    if(!weekDeck.length) weekDeck=shuffle(weekSet.map((_,i)=>i));
+    if(!weekDeck.length){const previous=[...weekSet];if(reserve.length<10)reserve=shuffle(allIndices.filter(i=>!reserve.includes(i)&&!previous.includes(i)));weekSet=reserve.splice(0,10);weekDeck=shuffle(weekSet.map((_,i)=>i));}
     let slot=weekDeck.shift();
     let idx=weekSet[slot];
     let last=null; try{last=Number(localStorage.getItem(lastKey));}catch(_){}
