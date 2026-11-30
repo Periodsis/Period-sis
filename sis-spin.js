@@ -78,7 +78,7 @@
   const lifetimeKey = 'periodSisSpinStickersV1';
   const dailyKey = 'periodSisSpinDailyProgressV1';
   const weeklyKey = 'periodSisSpinWeeklyCollectionV1';
-  const rotationKey = 'sisSpinDailyQuestionRotationV2';
+  const rotationKey = 'sisSpinDailyQuestionRotationV3';
   const lastKey = 'sisSpinLastQuestionV1';
   const now = new Date();
   const dayStamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
@@ -86,7 +86,7 @@
   const dayOfWeek = weekStart.getDay() || 7;
   weekStart.setDate(weekStart.getDate()-dayOfWeek+1);
   const weekStamp = `${weekStart.getFullYear()}-${String(weekStart.getMonth()+1).padStart(2,'0')}-${String(weekStart.getDate()).padStart(2,'0')}`;
-  const stickerResetKey='periodSisSpinCollectionResetV1';try{if(localStorage.getItem(stickerResetKey)!=='roster-reset-20261130-v1'){localStorage.setItem(lifetimeKey,'0');localStorage.setItem(weeklyKey,JSON.stringify({week:weekStamp,count:0}));localStorage.setItem(dailyKey,JSON.stringify({date:dayStamp,count:0,awarded:false}));localStorage.setItem(stickerResetKey,'roster-reset-20261130-v1');}}catch(_){} let lifetimeCount = 0, dailyCount = 0, dailyAwarded = false, weeklyCount = 0, rotation = 0;
+  const stickerResetKey='periodSisSpinCollectionResetV1';try{if(localStorage.getItem(stickerResetKey)!=='roster-reset-20261130-v2'){localStorage.setItem(lifetimeKey,'0');localStorage.setItem(weeklyKey,JSON.stringify({week:weekStamp,count:0}));localStorage.setItem(dailyKey,JSON.stringify({date:dayStamp,count:0,awarded:false}));localStorage.setItem(stickerResetKey,'roster-reset-20261130-v2');}}catch(_){} let lifetimeCount = 0, dailyCount = 0, dailyAwarded = false, weeklyCount = 0, rotation = 0;
   try {
     lifetimeCount = Math.max(0,Math.floor(Number(localStorage.getItem(lifetimeKey))||0));
     const savedDay = JSON.parse(localStorage.getItem(dailyKey)||'null');
@@ -144,7 +144,7 @@
   }
 
   const confetti=()=>{if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(!document.getElementById('sisConfettiStyle')){const css=document.createElement('style');css.id='sisConfettiStyle';css.textContent='.confetti-piece{position:absolute;top:-10px;pointer-events:none;z-index:8;animation:sis-confetti-fall var(--duration) cubic-bezier(.2,.6,.4,1) var(--delay) forwards}@keyframes sis-confetti-fall{to{transform:translate3d(var(--drift),300px,0) rotate(var(--rot));opacity:0}}';document.head.appendChild(css);}const colors=['#f28db6','#f6c85f','#8acfb6','#83bde9','#b99ae2','#ff9c80'];for(let i=0;i<32;i++){const piece=document.createElement('i');piece.className='confetti-piece';piece.setAttribute('aria-hidden','true');const shape=i%4;piece.style.width=(4+Math.random()*7)+'px';piece.style.height=(shape===3?12+Math.random()*10:4+Math.random()*8)+'px';piece.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];piece.style.borderRadius=shape===2?'50%':shape===3?'6px 2px':'1px';piece.style.left=(Math.random()*100)+'%';piece.style.setProperty('--drift',(Math.random()*130-65)+'px');piece.style.setProperty('--rot',Math.floor(Math.random()*720-360)+'deg');piece.style.setProperty('--duration',(1.1+Math.random()*.8)+'s');piece.style.setProperty('--delay',(Math.random()*.18)+'s');game.appendChild(piece);setTimeout(()=>piece.remove(),2200);}}; const showSticker = () => {
-    const pop = document.createElement('div'); refreshStickers();pop.className='sticker-pop'; pop.setAttribute('role','status'); pop.textContent='New sticker earned!'; game.appendChild(pop); setTimeout(()=>pop.remove(),1800);
+    const pop = document.createElement('div'); refreshStickers();     const forceShelf=(label,count)=>{       let shelf=stickers.querySelector(`[aria-label="${label}"]`);       if(!shelf){shelf=document.createElement('div');shelf.setAttribute('aria-label',label);stickers.appendChild(shelf);}       const current=shelf.querySelectorAll('svg').length;       if(current<count){         const rendered=document.createElement('div');rendered.innerHTML=stickerIcons(count);         const icons=rendered.querySelectorAll('svg');         for(let i=current;i<count&&i<icons.length;i++)shelf.appendChild(icons[i].cloneNode(true));       }     };     forceShelf('This week earned stickers',weeklyCount);     forceShelf('Lifetime earned stickers',lifetimeCount);     pop.className='sticker-pop'; pop.setAttribute('role','status'); pop.textContent='New sticker earned!'; game.appendChild(pop); setTimeout(()=>pop.remove(),1800);
   };
   const nextQuestion = () => {
     if(!weekDeck.length){const previous=[...weekSet];if(reserve.length<10)reserve=shuffle(allIndices.filter(i=>!reserve.includes(i)&&!previous.includes(i)));weekSet=reserve.splice(0,10);weekDeck=shuffle(weekSet.map((_,i)=>i));}
@@ -177,7 +177,7 @@
           answers.querySelectorAll('button').forEach(b=>{b.disabled=true;});
           if(dailyCount<10) dailyCount=Math.min(10,dailyCount+1);
           let earnsSticker=false;
-          if(dailyCount===10&&!dailyAwarded){
+          if(dailyCount>=10&&!dailyAwarded){
             earnsSticker=true; dailyAwarded=true; lifetimeCount+=1; weeklyCount+=1;
             try{localStorage.setItem(lifetimeKey,String(lifetimeCount));localStorage.setItem(weeklyKey,JSON.stringify({week:weekStamp,count:weeklyCount}));}catch(_){}
           }
