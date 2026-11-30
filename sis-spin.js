@@ -89,15 +89,15 @@
   const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const unique=a=>Array.isArray(a)?a.filter((n,i)=>Number.isInteger(n)&&n>=0&&n<questions.length&&a.indexOf(n)===i):[];
   let dayStamp=dateKey(new Date()), weekStamp=weekKey(new Date());
-  if(get(resetKey)!=='roster-reset-20261130-v2'){
-    put(lifetimeKey,'0'); put(weeklyKey,JSON.stringify({week:weekStamp,count:0})); put(dailyKey,JSON.stringify({date:dayStamp,count:0,awarded:false})); put(resetKey,'roster-reset-20261130-v2');
+  if(get(resetKey)!=='award-repair-20261130-v1'){
+    put(lifetimeKey,'0'); put(weeklyKey,JSON.stringify({week:weekStamp,count:0})); put(dailyKey,JSON.stringify({date:dayStamp,count:0,awarded:false})); put(resetKey,'award-repair-20261130-v1');
   }
   let lifetimeCount=Math.max(0,Math.floor(Number(get(lifetimeKey))||0)), dailyCount=0, dailyAwarded=false, weeklyCount=0;
   const savedDay=read(dailyKey); if(savedDay&&savedDay.date===dayStamp){dailyCount=Math.min(10,Math.max(0,Number(savedDay.count)||0));dailyAwarded=!!savedDay.awarded}
   const savedWeek=read(weeklyKey); if(savedWeek&&savedWeek.week===weekStamp)weeklyCount=Math.max(0,Number(savedWeek.count)||0);
   let rotation=read(rotationKey), previous=unique(read(lastKey));
   if(previous.length!==10&&rotation)previous=unique(rotation.set);
-  if(dailyCount>=10){dailyCount=0;dailyAwarded=false;put(dailyKey,JSON.stringify({date:dayStamp,count:0,awarded:false}));del(rotationKey)}
+  if(dailyCount>=10){dailyCount=0;put(dailyKey,JSON.stringify({date:dayStamp,count:0,awarded:dailyAwarded}));del(rotationKey)}
   else if(dailyAwarded){dailyAwarded=false;put(dailyKey,JSON.stringify({date:dayStamp,count:dailyCount,awarded:false}))}
   let set=[], deck=[];
   const makeSet=(avoid=[])=>{const excluded=new Set(unique(avoid));const pool=questions.map((_,i)=>i).filter(i=>!excluded.has(i));set=shuffle(pool.length>=10?pool:questions.map((_,i)=>i)).slice(0,10);deck=shuffle(Array.from({length:10},(_,i)=>i));put(lastKey,JSON.stringify(set));saveRotation()};
