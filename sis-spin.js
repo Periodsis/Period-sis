@@ -156,7 +156,7 @@
     const shade = shape => { if (!shape) return; const overlay = shape.cloneNode(false); overlay.setAttribute('fill','url(#psArtSkinShade)'); overlay.setAttribute('stroke','none'); overlay.setAttribute('pointer-events','none'); shape.after(overlay); };
     const face = [...svg.children].find(el => el.tagName.toLowerCase() === 'path' && /^(M58 58|M61 58)/.test(el.getAttribute('d') || ''));
     shade(face);
-    svg.querySelectorAll('path[d^="M63 129"], path[d^="M70 184"]').forEach(shade);
+    svg.querySelectorAll('path[d^="M67 129"], path[d^="M70 184"]').forEach(shade);
     svg.querySelectorAll('ellipse[cy="84"][ry="3.4"]').forEach(cheek => cheek.setAttribute('opacity','.56'));
     const lashes = svg.querySelector('g[stroke-linejoin="round"] path[d^="M62 70l-4-4"]');
     if (lashes) lashes.after(node('path',{d:'M73 64l-1-3M107 64l1-3',fill:'none','stroke-width':'1.3'}));
