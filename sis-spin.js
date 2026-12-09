@@ -136,3 +136,35 @@
   try{const priorStyle=document.getElementById('sisSpinStyle');if(priorStyle)priorStyle.remove();document.head.appendChild(style);const colors=['#f7bfd8','#f8d8a8','#bfe7e4','#cfc7f3','#f4c8b9','#d7e8b0','#f7d5ee','#bddcf4','#ffdfa5','#e1c8f2'];wheel.style.width='220px';wheel.style.height='220px';wheel.style.background=`conic-gradient(${colors.map((c,i)=>`${c} ${i*36}deg ${(i+1)*36}deg`).join(',')})`;wheel.style.borderRadius='50%';wheel.style.position='absolute';wheel.style.inset='0';for(let i=0;i<10;i++){const lab=document.createElement('span');lab.className='wheel-label';lab.textContent=String(i+1);const angle=(i*36+18-90)*Math.PI/180;lab.style.left=`calc(50% + ${Math.cos(angle)*77}px)`;lab.style.top=`calc(50% + ${Math.sin(angle)*77}px)`;labels.appendChild(lab)}}catch(_){}
   refreshAvatar();refreshProgress();refreshShelf();setInterval(rollCalendar,30000);
 })();
+
+
+
+// Subtle SVG details, layered onto the existing My Sis renderer.
+(() => {
+  const host = document.getElementById('avatar');
+  if (!host) return;
+  const ns = 'http://www.w3.org/2000/svg';
+  const node = (tag, attrs) => { const el = document.createElementNS(ns, tag); Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value)); return el; };
+  const decorate = () => {
+    const svg = host.querySelector('svg');
+    if (!svg || svg.dataset.psArtDetail) return;
+    svg.dataset.psArtDetail = '1';
+    const defs = node('defs', {});
+    const gradient = node('linearGradient', {id:'psArtSkinShade', x1:'0', y1:'0', x2:'1', y2:'1'});
+    gradient.append(node('stop', {offset:'0', 'stop-color':'#fff', 'stop-opacity':'.12'}), node('stop', {offset:'.55', 'stop-color':'#fff', 'stop-opacity':'0'}), node('stop', {offset:'1', 'stop-color':'#573349', 'stop-opacity':'.14'}));
+    defs.appendChild(gradient); svg.prepend(defs);
+    const shade = shape => { if (!shape) return; const overlay = shape.cloneNode(false); overlay.setAttribute('fill','url(#psArtSkinShade)'); overlay.setAttribute('stroke','none'); overlay.setAttribute('pointer-events','none'); shape.after(overlay); };
+    const face = [...svg.children].find(el => el.tagName.toLowerCase() === 'path' && /^(M58 58|M61 58)/.test(el.getAttribute('d') || ''));
+    shade(face);
+    svg.querySelectorAll('path[d^="M63 129"], path[d^="M70 184"]').forEach(shade);
+    svg.querySelectorAll('ellipse[cy="84"][ry="3.4"]').forEach(cheek => cheek.setAttribute('opacity','.56'));
+    const lashes = svg.querySelector('g[stroke-linejoin="round"] path[d^="M62 70l-4-4"]');
+    if (lashes) lashes.after(node('path',{d:'M73 64l-1-3M107 64l1-3',fill:'none','stroke-width':'1.3'}));
+    const hair = svg.querySelector('path[d^="M64 50q4-16"]');
+    if (hair) hair.after(node('path',{d:'M69 43Q75 34 84 32',fill:'none',stroke:'#f7d6c8','stroke-opacity':'.38','stroke-width':'1.3','stroke-linecap':'round'}));
+    const tee = svg.querySelector('path[d^="M79 114C75"]');
+    if (tee) tee.parentNode.appendChild(node('path',{d:'M73 153Q78 155 82 154',fill:'none',stroke:'#704657','stroke-opacity':'.25','stroke-width':'.9','stroke-linecap':'round','pointer-events':'none'}));
+  };
+  decorate();
+  new MutationObserver(decorate).observe(host,{childList:true});
+})();
